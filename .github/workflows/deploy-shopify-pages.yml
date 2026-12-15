@@ -7,7 +7,9 @@ on:
     branches: [main]
     paths: ['chstr-run-and-social-shopify/**', '.github/workflows/deploy-shopify-pages.yml']
   schedule:
-    - cron: '30 4 * * 1' # Mondays: refresh the next-session date in the schema
+    # Daily at 10:00 UK time (two UTC crons; the gate job keeps the one that is 10:00 in London)
+    - cron: '0 9 * * *'
+    - cron: '0 10 * * *'
   repository_dispatch:
     types: [shopify-products-changed] # a Shopify webhook can trigger a rebuild when products change
   workflow_dispatch:
@@ -22,7 +24,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+    steps:
+      - id: g
+        run: |
+          # cron is UTC: it fires at 09:00 and 10:00; only the run that is 10:00 in London continues
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(TZ=Europe/London date +%H)" = "10" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     outputs:
       pages_enabled: ${{ steps.pages.outputs.enabled }}

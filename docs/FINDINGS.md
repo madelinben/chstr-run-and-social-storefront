@@ -41,7 +41,7 @@ Where these live: `src/content/site/*.json` (sessions, events, members, pictures
 - **A fine-grained or classic token needs the `workflow` scope** to push `.github/workflows` files; `gh auth refresh -s workflow` adds it.
 - **The preview is `noindex` by design** until a real domain exists, so it cannot compete with the final site. One repo variable (`SITE_NOINDEX`) flips it.
 - **Weekly rebuild**: the Monday schedule exists because the schema's next-session date is computed at build time.
-- **Git identity**: this repo uses `dev.madelinben@gmail.com` locally, not the global work address.
+- **Git identity**: this repo uses the personal git identity locally, not the global work identity.
 - **The npm registry intermittently times out** (`ERR_PNPM_META_FETCH_FAIL`). Re-run the install; avoid adding heavy dev dependencies (Lighthouse CI runs through `npx` for this reason).
 
 ## 4. Astro 7 and tooling
